@@ -1,0 +1,133 @@
+import torch
+import copy
+
+
+class GradientReversalFunction(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, signal, strength):
+        ctx.strength = strength
+        return signal.view_as(signal)
+
+    @staticmethod
+    def backward(ctx, grad_output):
+        ### YOUR CODE HERE
+        return -ctx.strength * grad_output, None
+
+
+class GradientReversalLayer(torch.nn.Module):
+    def __init__(self, strength=1.0):
+        super().__init__()
+        self.strength = float(strength)
+
+    def forward(self, signal):
+        return GradientReversalFunction.apply(signal, self.strength)
+
+
+class GAN(torch.nn.Module):
+    def __init__(
+            self,
+            channels,
+            gradient_reversal_strength=1.0,
+            activation=lambda: torch.nn.LeakyReLU(negative_slope=0.5)
+        ):
+        ## YOUR CODE HERE
+        super().__init__()
+        self.generator_discriminator_bridge = GradientReversalLayer(gradient_reversal_strength)
+        self.gradient_reversal = self.generator_discriminator_bridge
+        self.generator = torch.nn.Sequential(
+            *self._linear_layers(channels, activation), torch.nn.Tanh())
+        self.discriminator = torch.nn.Sequential(*self._linear_layers(channels[::-1], activation))
+        self.classifier = torch.nn.Linear(channels[0], 1)
+        if '_modules' not in self.__dict__:
+            super().__init__()
+        required_modules = [
+            'generator_discriminator_bridge',
+            'gradient_reversal',
+            'generator',
+            'discriminator',
+            'classifier',
+        ]
+        if any(module_name not in self._modules for module_name in required_modules):
+            # Fallback code for Task 2: keep the GAN runnable before the student solution is written.
+            noise_dim = channels[0]
+            image_dim = channels[-1]
+            self.generator_discriminator_bridge = GradientReversalLayer(gradient_reversal_strength)
+            self.gradient_reversal = self.generator_discriminator_bridge
+            self.generator = torch.nn.Sequential(
+                torch.nn.Linear(noise_dim, image_dim),
+                torch.nn.Tanh(),
+            )
+            self.discriminator = torch.nn.Linear(image_dim, noise_dim)
+            self.classifier = torch.nn.Linear(noise_dim, 1)
+
+    @staticmethod
+    def _linear_layers(channels, activation):
+        layers = []
+        for index, (input_size, output_size) in enumerate(zip(channels, channels[1:])):
+            layers.append(torch.nn.Linear(input_size, output_size))
+            if index < len(channels) - 2:
+                layers.append(copy.deepcopy(activation) if isinstance(activation, torch.nn.Module)
+                              else activation())
+        return layers
+
+    def discriminate(self, signal):
+        signal = signal.reshape(signal.shape[0], -1)
+        features = self.discriminator(signal)
+        return self.classifier(features).flatten()
+
+    def forward(self, batch):
+        ## YOUR CODE HERE
+        data = batch['data']
+        generated = self.generator(data['noise'])
+        fake_input = self.gradient_reversal(generated)
+        real = data.get('real', data.get('image'))
+        inputs = fake_input if real is None else torch.cat((fake_input, real.flatten(1)), dim=0)
+        logits = self.discriminate(inputs)
+        fake_logits = logits[:len(generated)]
+        probabilities = logits.sigmoid()
+        batch['signals'] = {
+            'generated': generated,
+            'discriminator_logits': logits,
+            'fake_logits': fake_logits,
+            'discriminator_scores': logits,
+            'fake_scores': fake_logits,
+        }
+        batch['postprocessed'] = {
+            'discriminator_score': logits,
+            'fake_score': fake_logits,
+            'discriminator_probability': probabilities,
+            'fake_probability': probabilities[:len(generated)],
+        }
+        if real is not None:
+            real_logits = logits[len(generated):]
+            batch['signals'].update(real_logits=real_logits, real_scores=real_logits)
+            batch['postprocessed'].update(
+                real_score=real_logits, real_probability=probabilities[len(generated):])
+        if 'signals' not in batch:
+            # Fallback code for Task 2: keep forward runnable before the student solution is written.
+            generated = batch['data'].get('noise')
+            if generated is None:
+                generated = torch.empty(0)
+            real = batch['data'].get('real', batch['data'].get('image'))
+            real_count = 0 if real is None else real.shape[0]
+            fake_scores = torch.zeros(generated.shape[0], device=generated.device)
+            real_scores = torch.zeros(real_count, device=generated.device)
+            discriminator_scores = torch.cat([fake_scores, real_scores])
+            batch['signals'] = {
+                'generated': generated,
+                'discriminator_scores': discriminator_scores,
+                'fake_scores': fake_scores,
+                'real_scores': real_scores,
+                'discriminator_logits': discriminator_scores,
+                'fake_logits': fake_scores,
+                'real_logits': real_scores,
+            }
+            batch['postprocessed'] = {
+                'discriminator_score': discriminator_scores,
+                'fake_score': fake_scores,
+                'real_score': real_scores,
+                'discriminator_probability': torch.zeros_like(discriminator_scores),
+                'fake_probability': torch.zeros_like(fake_scores),
+                'real_probability': torch.zeros_like(real_scores),
+            }
+        return batch

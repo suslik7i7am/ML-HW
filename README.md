@@ -1,6 +1,10 @@
 # Mathematics in Deep Learning
 
-Homework submission with 27 completed exercises.
+Homework submission with 40 completed exercises.
+
+The first commit preserves the 27 completed exercises from the earlier course version.
+The latest commit includes the current notebooks, their shared Python modules, and saved answers for the interactive exercises.
+The multivariate-normal likelihood exercise includes its original six-card prompt and matching saved answer.
 
 ## How to view the solutions
 
@@ -8,6 +12,8 @@ Homework submission with 27 completed exercises.
 - For an interactive exercise, run `marimo run task.py` from its exercise folder. Keep `state.npz` and `xinputs.npz` next to the script.
 - Use Python 3.12 and install the course dependencies with `python -m pip install -r requirements.txt`.
 - Use the installed JetBrains Academy course to run its official checks.
+
+Shared code for the neural-network notebooks is in [`source/code/src`](source/code/src).
 
 ## Calculus
 
@@ -47,3 +53,25 @@ Homework submission with 27 completed exercises.
 - [6. Careful Analysis of Linear Regression](Training%20a%20Network/6.%20Careful%20Analysis%20of%20Linear%20Regression/task.ipynb)
 - [7. Understanding Backpropagation](Training%20a%20Network/7.%20Understanding%20Backpropagation/task.ipynb)
 - [8. Coding Backpropagation](Training%20a%20Network/8.%20Coding%20Backpropagation/task.ipynb)
+- [9. Training a Simple Network](Training%20a%20Network/9.%20Training%20a%20Simple%20Network/task.ipynb)
+
+## Fully Connected NNs
+
+- [1. Shallow Feedforward NNs](Fully%20Connected%20NNs/1.%20Shallow%20Feedforward%20NNs/task.ipynb)
+- [2. Autoencoder](Fully%20Connected%20NNs/2.%20Autoencoder/task.ipynb)
+- [3. Adversarial Networks](Fully%20Connected%20NNs/3.%20Adversarial%20Networks/task.ipynb)
+- [4. Word2Vec](Fully%20Connected%20NNs/4.%20Word2Vec/task.ipynb)
+- [5. Movie Recommendation Ranking](Fully%20Connected%20NNs/5.%20Movie%20Recommendation%20Ranking/task.ipynb)
+- [6. Tiny NeRF Practice](Fully%20Connected%20NNs/6.%20Tiny%20NeRF%20Practice/task.ipynb)
+
+## Optimizers
+
+- [1. Comparing Optimizers](Optimizers/1.%20Comparing%20Optimizers/task.ipynb)
+
+## Deep Fully Connected NNs
+
+- [1. Deep Networks, Batchnorm and Residual Blocks](Deep%20Fully%20Connected%20NNs/1.%20Deep%20Networks%2C%20Batchnorm%20and%20Residual%20Blocks/task.ipynb)
+- [2. Initialization](Deep%20Fully%20Connected%20NNs/2.%20Initialization/task.ipynb)
+- [3. Dropout](Deep%20Fully%20Connected%20NNs/3.%20Dropout/task.ipynb)
+- [4. Feature and Label Normalization](Deep%20Fully%20Connected%20NNs/4.%20Feature%20and%20Label%20Normalization/task.ipynb)
+- [5. Variational Neurons](Deep%20Fully%20Connected%20NNs/5.%20Variational%20Neurons/task.ipynb)
