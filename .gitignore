@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+.idea/
+__marimo__/
+mlflow_logs/
+answer.npz
+.task.*
+source/.code/
+yanswer.npz
+.author_contents_storage_db*
